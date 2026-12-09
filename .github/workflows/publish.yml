@@ -1,0 +1,56 @@
+# 用 Trusted Publishing（OIDC）发布 dsh-lit-library 到 npm。
+#
+# 使用前提（一次性配置，在 npm 包页面 Settings → Trusted Publisher 里做）：
+#   Publisher: GitHub Actions
+#   Repository: hellocyhgy/dsh-lit-library
+#   Workflow filename: publish.yml
+# 配置完成后，npm 会认「这个仓库 + 这个 workflow 文件」发来的发布请求，不需要任何 token。
+#
+# 发布方式：
+#   1. 本地 bump package.json 的 version；
+#   2. git tag v0.2.2 && git push origin v0.2.2   ← 推 tag 触发本 workflow
+#   3. GitHub Actions 里看运行结果（约 1 分钟）。
+# 也可以在 GitHub → Actions → 本 workflow → Run workflow 手动触发（不校验版本号）。
+
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC：npm 用它确认「这次发布来自本仓库的本 workflow」
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Upgrade npm (Trusted Publishing needs npm >= 11.5)
+        run: npm install -g npm@latest
+
+      - name: Verify package.json version matches tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::package.json version ($PKG_VERSION) does not match tag ($TAG_VERSION)"
+            exit 1
+          fi
+
+      - name: Publish with provenance
+        run: npm publish --provenance
