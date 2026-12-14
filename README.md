@@ -1,5 +1,7 @@
 # dsh-lit-library
 
+<img src="assets/promo.png" width="420" alt="dsh-lit-library：把论文收进一个不会变脏的索引" />
+
 把论文收进一个**不会变脏**的索引：导入、抽全文、加一行索引，并保证每一条摘录都能字面查到。
 
 库是**分项目区**的：一个项目一个完整小库，顶层一张总览。这样不同课题的文献各管各的，索引预算互不挤压。
@@ -32,7 +34,11 @@
 
 ## 安装
 
-在 DSH 的插件管理里安装本包（把 `dsh-lit-library` 加进 profile 的 `dsh.profile.bundles`，或用插件管理器的 install_bundle）；装好后重启 DSH，8 个工具与内嵌 Skill `lit-library` 生效。
+**插件市场（推荐）**：DSH 插件市场搜 `dsh-lit-library`，点安装。
+
+**命令行**：`dsh plugin --profile <profile> add dsh-lit-library`
+
+**手动**：在 DSH 的插件管理里安装本包（把 `dsh-lit-library` 加进 profile 的 `dsh.profile.bundles`，或用插件管理器的 install_bundle）；装好后重启 DSH，8 个工具与内嵌 Skill `lit-library` 生效。
 
 需要 DSH `>=0.2.0-rc.2`。主体是纯 Node（unpdf + fflate）；**扫描件 OCR 才需要外部命令**：默认用 `pdftoppm` 栅格化 + 你配置的 OCR 引擎（`ocr.command/args`），不配就登记「待 OCR」，不会假装成功。
 
